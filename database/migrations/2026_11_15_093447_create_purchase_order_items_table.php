@@ -1,0 +1,45 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('purchase_order_items', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('purchase_order_id')
+                ->constrained('purchase_orders')
+                ->cascadeOnDelete();
+
+            $table->foreignId('medicine_id')
+                ->constrained('medicines')
+                ->restrictOnDelete();
+
+            $table->unsignedInteger('quantity');
+
+            $table->unsignedInteger('received_quantity')->default(0);
+
+            $table->decimal('unit_price', 14, 2)->default(0);
+
+            $table->decimal('subtotal', 14, 2)->default(0);
+
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['purchase_order_id', 'medicine_id'],
+                'purchase_order_medicine_unique'
+            );
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('purchase_order_items');
+    }
+};
