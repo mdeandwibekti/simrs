@@ -159,6 +159,8 @@
         </div>
 
     </div>
+    
+    @include('dokter.examinations._inpatient-recommendation')
 
     <div class="actions">
 

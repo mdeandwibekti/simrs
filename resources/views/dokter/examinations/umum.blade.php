@@ -152,6 +152,8 @@
 
     </div>
 
+    @include('dokter.examinations._inpatient-recommendation')
+    
     <div class="actions">
 
         <a href="{{ route('dokter.patients.show', $patient) }}"

@@ -154,6 +154,11 @@ class DashboardController extends Controller
             ->whereDate('visit_date', today())
             ->where('status', 'menunggu dokter')
             ->count();
+        $doctorSchedules = $doctor->doctorSchedules()
+            ->whereDate('schedule_date', '>=', today())
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->get();
 
         return view('dokter.dashboard', compact(
             'doctor',

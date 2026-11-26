@@ -10,24 +10,24 @@ class RoleRedirectController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
+        return match ($user->role) {
+            'admin' => redirect()->route('admin.dashboard'),
 
-        if ($user->role === 'administrasi') {
-            return redirect()->route('administrasi.dashboard');
-        }
+            'administrasi' => redirect()->route('administrasi.dashboard'),
 
-        if ($user->role === 'perawat') {
-            return redirect()->route('perawat.dashboard');
-        }
+            'administrasi_rawat_inap' => redirect()->route('administrasi_rawat_inap.dashboard'),
 
-        if ($user->role === 'farmasi') {
-            return redirect()->route('farmasi.dashboard');
-        }
+            'perawat' => redirect()->route('perawat.dashboard'),
 
-        if ($user->role === 'dokter') {
-            return match ($user->specialization) {
+            'perawat_igd' => redirect()->route('perawat_igd.dashboard'),
+
+            'dokter_igd' => redirect()->route('dokter_igd.dashboard'),
+
+            'farmasi' => redirect()->route('farmasi.dashboard'),
+
+            'kasir' => redirect()->route('kasir.dashboard'),
+
+            'dokter' => match ($user->specialization) {
                 'umum' => redirect()->route('dokter.umum.dashboard'),
                 'anak' => redirect()->route('dokter.anak.dashboard'),
                 'penyakit-dalam' => redirect()->route('dokter.penyakit-dalam.dashboard'),
@@ -36,14 +36,10 @@ class RoleRedirectController extends Controller
                 'mata' => redirect()->route('dokter.mata.dashboard'),
                 'gigi' => redirect()->route('dokter.gigi.dashboard'),
                 'kandungan' => redirect()->route('dokter.kandungan.dashboard'),
+                default => abort(403, 'Spesialisasi dokter belum ditentukan.'),
+            },
 
-                default => abort(
-                    403,
-                    'Spesialisasi dokter belum ditentukan.'
-                ),
-            };
-        }
-
-        abort(403, 'Role tidak dikenali.');
+            default => abort(403, 'Role tidak dikenali.'),
+        };
     }
 }

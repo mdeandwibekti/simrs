@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\RoleRedirectController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\PatientController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\AdministrationRegistrationController;
 use App\Http\Controllers\AdministrationPatientController;
 use App\Http\Controllers\NursingAssessmentController;
 use App\Http\Controllers\PharmacyController;
+use App\Http\Controllers\AdminInpatientRoomController;
 use App\Http\Controllers\AdminMonitoringController;
 use App\Http\Controllers\AdminMedicalRecordController;
 use App\Http\Controllers\MedicineController;
@@ -32,6 +34,7 @@ use App\Http\Controllers\SupplierPaymentController;
 use App\Http\Controllers\OperationalExpenseController;
 use App\Http\Controllers\AccountingReportController;
 use App\Http\Controllers\AdminDoctorScheduleController;
+use App\Http\Controllers\InpatientAdministrationDashboardController;
 
 
 
@@ -263,6 +266,53 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         'destroy'
     ])->name('admin.accounting.operational-expenses.destroy');
 
+    // MANAJEMEN AKUN PETUGAS
+    Route::get('/admin/users', [
+        AdminUserController::class,
+        'index'
+    ])->name('admin.users.index');
+
+    Route::get('/admin/users/create', [
+        AdminUserController::class,
+        'create'
+    ])->name('admin.users.create');
+
+    Route::post('/admin/users', [
+        AdminUserController::class,
+        'store'
+    ])->name('admin.users.store');
+
+    Route::get('/admin/users/{user}/edit', [
+        AdminUserController::class,
+        'edit'
+    ])->name('admin.users.edit');
+
+    Route::put('/admin/users/{user}', [
+        AdminUserController::class,
+        'update'
+    ])->name('admin.users.update');
+
+
+    // MANAJEMEN KAMAR RAWAT INAP
+    Route::prefix('/admin/inpatient-rooms')
+        ->name('admin.inpatient-rooms.')
+        ->controller(AdminInpatientRoomController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+
+            Route::get('/{inpatientRoom}', 'show')->name('show');
+            Route::get('/{inpatientRoom}/edit', 'edit')->name('edit');
+            Route::put('/{inpatientRoom}', 'update')->name('update');
+            Route::delete('/{inpatientRoom}', 'destroy')->name('destroy');
+
+            Route::post('/{inpatientRoom}/beds', 'storeBed')->name('beds.store');
+            Route::put('/{inpatientRoom}/beds/{bed}', 'updateBed')->name('beds.update');
+            Route::delete('/{inpatientRoom}/beds/{bed}', 'destroyBed')->name('beds.destroy');
+        });
+
+
 });
 
 /*
@@ -427,6 +477,24 @@ Route::middleware(['auth', 'role:administrasi'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| ADMINISTRASI RAWAT INAP
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:administrasi_rawat_inap'])
+    ->prefix('administrasi-rawat-inap')
+    ->name('administrasi_rawat_inap.')
+    ->group(function () {
+
+        Route::get('/dashboard', [
+            InpatientAdministrationDashboardController::class,
+            'index'
+        ])->name('dashboard');
+
+    });
+
+/*
+|--------------------------------------------------------------------------
 | DOKTER
 |--------------------------------------------------------------------------
 */
@@ -546,6 +614,82 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
         ->name('dokter.patients.show');
 
 });
+
+
+
+/*
+|--------------------------------------------------------------------------
+| DOKTER IGD
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:dokter_igd'])->group(function () {
+
+    Route::get('/dokter-igd/dashboard', [
+        \App\Http\Controllers\IgdDoctorController::class,
+        'dashboard'
+    ])->name('dokter_igd.dashboard');
+
+    Route::get('/dokter-igd/kunjungan/{visit}', [
+        \App\Http\Controllers\IgdDoctorController::class,
+        'show'
+    ])->name('dokter_igd.visits.show');
+
+    Route::get('/dokter-igd/kunjungan/{visit}/pemeriksaan', [
+        \App\Http\Controllers\IgdDoctorController::class,
+        'examination'
+    ])->name('dokter_igd.visits.examination');
+
+    Route::post('/dokter-igd/kunjungan/{visit}/pemeriksaan', [
+        \App\Http\Controllers\IgdDoctorController::class,
+        'storeExamination'
+    ])->name('dokter_igd.visits.examination.store');
+
+});
+
+
+
+/*
+|--------------------------------------------------------------------------
+| PERAWAT IGD
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:perawat_igd'])->group(function () {
+
+    Route::get('/perawat-igd/dashboard', [
+        \App\Http\Controllers\IgdNurseController::class,
+        'dashboard'
+    ])->name('perawat_igd.dashboard');
+
+    Route::get('/perawat-igd/pendaftaran', [
+        \App\Http\Controllers\IgdNurseController::class,
+        'create'
+    ])->name('perawat_igd.visits.create');
+
+    Route::post('/perawat-igd/pendaftaran', [
+        \App\Http\Controllers\IgdNurseController::class,
+        'store'
+    ])->name('perawat_igd.visits.store');
+
+    Route::get('/perawat-igd/kunjungan/{visit}', [
+        \App\Http\Controllers\IgdNurseController::class,
+        'show'
+    ])->name('perawat_igd.visits.show');
+
+    Route::get('/perawat-igd/kunjungan/{visit}/triase', [
+        \App\Http\Controllers\IgdNurseController::class,
+        'triage'
+    ])->name('perawat_igd.visits.triage');
+
+    Route::post('/perawat-igd/kunjungan/{visit}/triase', [
+        \App\Http\Controllers\IgdNurseController::class,
+        'storeTriage'
+    ])->name('perawat_igd.visits.triage.store');
+
+});
+
+
 
 
 

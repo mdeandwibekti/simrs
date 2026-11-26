@@ -157,6 +157,39 @@
                         </span>
                     </div>
                 </a>
+
+
+            {{-- RAWAT INAP --}}
+            <a href="{{ route('admin.inpatient-rooms.index') }}"
+               class="module-card bg-white border border-gray-100 rounded-2xl p-7 block">
+
+                <div class="w-16 h-16 rounded-2xl bg-cyan-600 flex items-center justify-center mb-5">
+                    <svg class="w-9 h-9 text-white" fill="none"
+                         stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              stroke-width="1.8"
+                              d="M3 12h18M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M3 19v-7m18 7v-7M7 12V9h10v3M7 19v-3m10 3v-3"/>
+                    </svg>
+                </div>
+
+                <h3 class="text-xl font-bold text-gray-800">Rawat Inap</h3>
+
+                <p class="text-sm text-gray-500 mt-2 leading-relaxed">
+                    Kelola kamar, kelas perawatan, tarif kamar,
+                    dan ketersediaan tempat tidur pasien rawat inap.
+                </p>
+
+                <div class="mt-5 flex items-center justify-between">
+                    <span class="inline-flex px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
+                        Modul baru
+                    </span>
+
+                    <span class="text-teal-700 text-sm font-semibold">
+                        Buka Modul →
+                    </span>
+                </div>
+            </a>
+
         </div>
 
         {{-- AKSES MASTER OBAT --}}

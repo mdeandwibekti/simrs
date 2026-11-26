@@ -20,11 +20,15 @@ class Examination extends Model
         'treatment',
         'prescription',
         'doctor_notes',
+        'recommend_inpatient',
+        'inpatient_recommendation_notes',
     ];
 
     protected $casts = [
         'examination_date' => 'date',
         'examination_data' => 'array',
+        'recommend_inpatient' => 'boolean',
+
     ];
 
     public function patient(): BelongsTo

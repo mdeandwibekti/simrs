@@ -649,7 +649,8 @@
                 </div>
 
             </div>
-
+                        
+            @include('dokter.examinations._inpatient-recommendation')
 
             {{-- RESEP OBAT --}}
             <div class="card p-6 mb-6">

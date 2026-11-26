@@ -154,6 +154,18 @@ class ExaminationController extends Controller
                 'string',
             ],
 
+            'recommend_inpatient' => [
+                'required',
+                'boolean',
+            ],
+
+            'inpatient_recommendation_notes' => [
+                'nullable',
+                'required_if:recommend_inpatient,1',
+                'string',
+                'max:5000',
+            ],
+
             'prescriptions' => [
                 'nullable',
                 'array',
@@ -193,6 +205,7 @@ class ExaminationController extends Controller
                 'nullable',
                 'string',
             ],
+
         ];
 
 
@@ -723,7 +736,9 @@ class ExaminationController extends Controller
             $examinationData['treatment'],
             $examinationData['prescription'],
             $examinationData['prescriptions'],
-            $examinationData['doctor_notes']
+            $examinationData['doctor_notes'],
+            $examinationData['recommend_inpatient'],
+            $examinationData['inpatient_recommendation_notes']
         );
 
 
@@ -749,6 +764,13 @@ class ExaminationController extends Controller
             'prescription' => $validated['prescription'] ?? null,
 
             'doctor_notes' => $validated['doctor_notes'] ?? null,
+
+            'recommend_inpatient' => (bool) $validated['recommend_inpatient'],
+
+            'inpatient_recommendation_notes' =>
+                $validated['recommend_inpatient'] == 1
+                    ? $validated['inpatient_recommendation_notes']
+                    : null,
 
             /*
             |--------------------------------------------------------------------------
