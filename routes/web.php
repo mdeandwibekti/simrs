@@ -16,6 +16,7 @@ use App\Http\Controllers\NursePatientController;
 use App\Http\Controllers\AdministrationDashboardController;
 use App\Http\Controllers\AdministrationRegistrationController;
 use App\Http\Controllers\AdministrationPatientController;
+use App\Http\Controllers\InpatientDischargeController;
 use App\Http\Controllers\NursingAssessmentController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\AdminInpatientRoomController;
@@ -35,6 +36,10 @@ use App\Http\Controllers\OperationalExpenseController;
 use App\Http\Controllers\AccountingReportController;
 use App\Http\Controllers\AdminDoctorScheduleController;
 use App\Http\Controllers\InpatientAdministrationDashboardController;
+use App\Http\Controllers\InpatientAdmissionController;
+use App\Http\Controllers\InpatientNurseController;
+use App\Http\Controllers\InpatientDoctorController;
+
 
 
 
@@ -475,6 +480,7 @@ Route::middleware(['auth', 'role:administrasi'])->group(function () {
 
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | ADMINISTRASI RAWAT INAP
@@ -486,10 +492,41 @@ Route::middleware(['auth', 'role:administrasi_rawat_inap'])
     ->name('administrasi_rawat_inap.')
     ->group(function () {
 
+        // Dashboard
         Route::get('/dashboard', [
             InpatientAdministrationDashboardController::class,
             'index'
         ])->name('dashboard');
+
+        // Daftar penerimaan pasien
+        Route::get('/penerimaan', [
+            InpatientAdmissionController::class,
+            'index'
+        ])->name('admissions.index');
+
+        // Form penerimaan pasien dari IGD atau rawat jalan
+        Route::get('/penerimaan/{sourceType}/{sourceId}', [
+            InpatientAdmissionController::class,
+            'create'
+        ])->name('admissions.create');
+
+        // Simpan penerimaan pasien
+        Route::post('/penerimaan/{sourceType}/{sourceId}', [
+            InpatientAdmissionController::class,
+            'store'
+        ])->name('admissions.store');
+
+        // Daftar pengajuan kepulangan pasien
+        Route::get('/kepulangan', [
+            InpatientDischargeController::class,
+            'index'
+        ])->name('discharges.index');
+
+        // Konfirmasi kepulangan pasien
+        Route::post('/kepulangan/{admission}/konfirmasi', [
+            InpatientDischargeController::class,
+            'confirm'
+        ])->name('discharges.confirm');
 
     });
 
@@ -545,7 +582,6 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
         DashboardController::class,
         'dokterBySpecialization'
     ])->name('dokter.kandungan.dashboard');
-
 
     /*
     |--------------------------------------------------------------------------
@@ -615,7 +651,49 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
 
 });
 
+/*
+|--------------------------------------------------------------------------
+| DOKTER RAWAT INAP
+|--------------------------------------------------------------------------
+*/
 
+Route::middleware(['auth', 'role:dokter_rawat_inap'])
+    ->prefix('dokter/rawat-inap')
+    ->name('dokter_rawat_inap.')
+    ->group(function () {
+
+        Route::get('/dashboard', [
+            InpatientDoctorController::class,
+            'dashboard'
+        ])->name('dashboard');
+
+        Route::get('/pasien/{admission}', [
+            InpatientDoctorController::class,
+            'show'
+        ])->name('patients.show');
+
+        Route::get('/pasien/{admission}/visite', [
+            InpatientDoctorController::class,
+            'createVisit'
+        ])->name('visits.create');
+
+        Route::post('/pasien/{admission}/visite', [
+            InpatientDoctorController::class,
+            'storeVisit'
+        ])->name('visits.store');
+
+        Route::get('/pasien/{admission}/pengajuan-pulang', [
+            InpatientDoctorController::class,
+            'createDischarge'
+        ])->name('discharges.create');
+
+        Route::post('/pasien/{admission}/pengajuan-pulang', [
+            InpatientDoctorController::class,
+            'storeDischarge'
+        ])->name('discharges.store');
+
+
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -747,6 +825,48 @@ Route::middleware(['auth', 'role:perawat'])->group(function () {
     })->name('perawat.notes.index');
 });
 
+/*
+|--------------------------------------------------------------------------
+| PERAWAT RAWAT INAP
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:perawat_rawat_inap'])
+    ->prefix('perawat-rawat-inap')
+    ->name('perawat_rawat_inap.')
+    ->group(function () {
+
+        Route::get('/dashboard', [
+            InpatientNurseController::class,
+            'dashboard'
+        ])->name('dashboard');
+
+        Route::get('/pasien/{admission}', [
+            InpatientNurseController::class,
+            'show'
+        ])->name('patients.show');
+        
+        Route::get('/pasien/{admission}/asesmen', [
+            InpatientNurseController::class,
+            'createAssessment'
+        ])->name('assessments.create');
+
+        Route::post('/pasien/{admission}/asesmen', [
+            InpatientNurseController::class,
+            'storeAssessment'
+        ])->name('assessments.store');
+
+        Route::get('/pasien/{admission}/catatan-soap', [
+            InpatientNurseController::class,
+            'createNote'
+        ])->name('notes.create');
+
+        Route::post('/pasien/{admission}/catatan-soap', [
+            InpatientNurseController::class,
+            'storeNote'
+        ])->name('notes.store');
+
+    });
 /*
 |--------------------------------------------------------------------------
 | FARMASI

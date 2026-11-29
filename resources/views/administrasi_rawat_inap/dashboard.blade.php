@@ -27,6 +27,18 @@
             </button>
         </form>
 
+        <a href="{{ route('administrasi_rawat_inap.admissions.index') }}"
+        class="inline-block mt-3 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            Proses Penerimaan Pasien
+        </a>
+        <a href="{{ route('administrasi_rawat_inap.discharges.index') }}"
+        class="inline-block mt-3 ml-2 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            Konfirmasi Kepulangan
+            @if($pendingDischarges > 0)
+                ({{ $pendingDischarges }})
+            @endif
+        </a>
+
         <p class="text-sm text-slate-500 mt-2">
             Selamat datang, {{ auth()->user()->name }}.
             Kelola proses administrasi penerimaan pasien rawat inap.
@@ -34,8 +46,7 @@
         
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">        
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div class="text-sm text-slate-500 mb-3">
                 Kamar Aktif
@@ -76,6 +87,53 @@
             <p class="text-xs text-slate-400 mt-2">
                 Kunjungan IGD dengan rekomendasi rawat inap
             </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="text-sm text-slate-500 mb-3">
+                Rekomendasi Rawat Inap dari Rawat Jalan
+            </div>
+
+            <div class="text-3xl font-bold text-indigo-600">
+                {{ $outpatientReferrals }}
+            </div>
+
+            <p class="text-xs text-slate-400 mt-2">
+                Rekomendasi dari pemeriksaan dokter poli
+            </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="text-sm text-slate-500 mb-3">
+                Penerimaan Belum Selesai
+            </div>
+
+            <div class="text-3xl font-bold text-amber-600">
+                {{ $pendingAdmissions }}
+            </div>
+
+            <p class="text-xs text-slate-400 mt-2">
+                Menunggu verifikasi atau penempatan kamar
+            </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="text-sm text-slate-500 mb-3">
+                Pengajuan Kepulangan
+            </div>
+
+            <div class="text-3xl font-bold text-amber-600">
+                {{ $pendingDischarges }}
+            </div>
+
+            <p class="text-xs text-slate-400 mt-2">
+                Pasien menunggu konfirmasi kepulangan
+            </p>
+
+            <a href="{{ route('administrasi_rawat_inap.discharges.index') }}"
+            class="inline-block mt-4 text-sm font-semibold text-teal-700 hover:underline">
+                Lihat Pengajuan →
+            </a>
         </div>
 
     </div>
@@ -155,6 +213,71 @@
     <div class="mt-6 text-xs text-slate-400">
         Sistem Informasi Manajemen Rumah Sakit
     </div>
+
+    <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+        <div class="p-6 border-b border-slate-100">
+            <h2 class="font-bold text-lg">
+                Rekomendasi Rawat Inap dari Rawat Jalan
+            </h2>
+
+            <p class="text-sm text-slate-500 mt-1">
+                Pasien poli yang direkomendasikan dokter untuk menjalani rawat inap.
+            </p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">No.</th>
+                        <th class="px-6 py-4">Tanggal</th>
+                        <th class="px-6 py-4">Nama Pasien</th>
+                        <th class="px-6 py-4">Dokter</th>
+                        <th class="px-6 py-4">Diagnosis</th>
+                        <th class="px-6 py-4">Alasan Rawat Inap</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($latestOutpatientReferrals as $index => $examination)
+                        <tr class="hover:bg-teal-50/40">
+                            <td class="px-6 py-4">
+                                {{ $index + 1 }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ $examination->examination_date?->format('d-m-Y') ?? '-' }}
+                            </td>
+
+                            <td class="px-6 py-4 font-semibold">
+                                {{ $examination->patient->name ?? '-' }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ $examination->doctor->name ?? '-' }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ $examination->diagnosis ?? '-' }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ $examination->inpatient_recommendation_notes ?? '-' }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+                                Belum ada rekomendasi rawat inap dari rawat jalan.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 
 </div>
 

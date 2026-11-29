@@ -17,7 +17,11 @@ class RoleRedirectController extends Controller
 
             'administrasi_rawat_inap' => redirect()->route('administrasi_rawat_inap.dashboard'),
 
+            'dokter_rawat_inap' => redirect()->route('dokter_rawat_inap.dashboard'),
+
             'perawat' => redirect()->route('perawat.dashboard'),
+
+            'perawat_rawat_inap' => redirect()->route('perawat_rawat_inap.dashboard'),
 
             'perawat_igd' => redirect()->route('perawat_igd.dashboard'),
 

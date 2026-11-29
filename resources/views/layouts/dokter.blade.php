@@ -454,25 +454,43 @@
 
     <div class="menu-label">MENU UTAMA</div>
 
+    
     <nav class="nav-menu">
-        <a href="{{ route('dokter.' . auth()->user()->specialization . '.dashboard') }}"
-           class="nav-link {{ str_ends_with($currentRoute, '.dashboard') ? 'active' : '' }}">
+        @php
+            $user = auth()->user();
+
+            $dashboardRoute = $user->role === 'dokter_rawat_inap'
+                ? 'dokter_rawat_inap.dashboard'
+                : 'dokter.' . $user->specialization . '.dashboard';
+        @endphp
+
+        <a href="{{ route($dashboardRoute) }}"
+        class="nav-link {{ str_ends_with($currentRoute, '.dashboard') ? 'active' : '' }}">
             <i class="fas fa-chart-pie"></i>
             Dashboard
         </a>
 
-        <a href="{{ route('dokter.patients.index') }}"
-           class="nav-link {{ $currentRoute === 'dokter.patients.index' || $currentRoute === 'dokter.patients.show' ? 'active' : '' }}">
-            <i class="fas fa-user-injured"></i>
-            Pasien Saya
-        </a>
+        @if ($user->role === 'dokter_rawat_inap')
+            <a href="{{ route('dokter_rawat_inap.dashboard') }}"
+            class="nav-link {{ str_starts_with($currentRoute, 'dokter_rawat_inap.') ? 'active' : '' }}">
+                <i class="fas fa-bed"></i>
+                Pasien Rawat Inap
+            </a>
+        @else
+            <a href="{{ route('dokter.patients.index') }}"
+            class="nav-link {{ $currentRoute === 'dokter.patients.index' || $currentRoute === 'dokter.patients.show' ? 'active' : '' }}">
+                <i class="fas fa-user-injured"></i>
+                Pasien Saya
+            </a>
 
-        <a href="{{ route('dokter.patients.results') }}"
-           class="nav-link {{ $currentRoute === 'dokter.patients.results' ? 'active' : '' }}">
-            <i class="fas fa-file-medical"></i>
-            Hasil Pemeriksaan
-        </a>
+            <a href="{{ route('dokter.patients.results') }}"
+            class="nav-link {{ $currentRoute === 'dokter.patients.results' ? 'active' : '' }}">
+                <i class="fas fa-file-medical"></i>
+                Hasil Pemeriksaan
+            </a>
+        @endif
     </nav>
+
 
     <div class="menu-label">AKUN</div>
 

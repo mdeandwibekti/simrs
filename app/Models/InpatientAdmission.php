@@ -27,6 +27,12 @@ class InpatientAdmission extends Model
         'admitted_at',
         'discharged_at',
         'discharge_summary',
+        'discharge_requested_at',
+        'discharge_requested_by',
+        'final_diagnosis',
+        'discharge_condition',
+        'discharge_instructions',
+        'discharged_by',
         'status',
     ];
 
@@ -35,6 +41,7 @@ class InpatientAdmission extends Model
         'referral_verified_at' => 'datetime',
         'admitted_at' => 'datetime',
         'discharged_at' => 'datetime',
+        'discharge_requested_at' => 'datetime',
     ];
 
     public function patient(): BelongsTo
@@ -57,6 +64,16 @@ class InpatientAdmission extends Model
         return $this->belongsTo(User::class, 'referral_verified_by');
     }
 
+    public function dischargeRequestedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'discharge_requested_by');
+    }
+
+    public function dischargedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'discharged_by');
+    }
+
     public function room(): BelongsTo
     {
         return $this->belongsTo(InpatientRoom::class, 'room_id');
@@ -65,5 +82,29 @@ class InpatientAdmission extends Model
     public function bed(): BelongsTo
     {
         return $this->belongsTo(InpatientBed::class, 'bed_id');
+    }
+
+    public function nursingAssessment()
+    {
+        return $this->hasOne(
+            InpatientNursingAssessment::class,
+            'inpatient_admission_id'
+        );
+    }
+
+    public function nursingNotes()
+    {
+        return $this->hasMany(
+            InpatientNursingNote::class,
+            'inpatient_admission_id'
+        )->orderByDesc('recorded_at');
+    }
+
+    public function doctorVisits()
+    {
+        return $this->hasMany(
+            InpatientDoctorVisit::class,
+            'inpatient_admission_id'
+        )->orderByDesc('visited_at');
     }
 }
